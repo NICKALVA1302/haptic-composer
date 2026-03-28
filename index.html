@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Haptic Composer — Gramática Sensorial</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap');
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --border: #1e1e2e;
+      --success: #00f5a0;
+      --warning: #ffcc00;
+      --error: #ff3c5a;
+      --muted: #444466;
+      --text: #e8e8ff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(0,245,160,0.04) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(255,60,90,0.04) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--border);
+      color: var(--muted);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border-radius: 2px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 0.8rem;
+    }
+
+    h1 span { color: var(--success); }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      max-width: 340px;
+      line-height: 1.7;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.2s;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .card.success::before { background: var(--success); }
+    .card.warning::before { background: var(--warning); }
+    .card.error::before   { background: var(--error); }
+
+    .card:hover { transform: translateY(-2px); }
+    .card.success:hover { border-color: var(--success); }
+    .card.warning:hover { border-color: var(--warning); }
+    .card.error:hover   { border-color: var(--error); }
+
+    .card-icon {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .card.success .card-title { color: var(--success); }
+    .card.warning .card-title { color: var(--warning); }
+    .card.error   .card-title { color: var(--error); }
+
+    .card-desc {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .pattern-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 1rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .pattern-badge code {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+    }
+    .card.success .pattern-badge code { color: var(--success); }
+    .card.warning .pattern-badge code { color: var(--warning); }
+    .card.error   .pattern-badge code { color: var(--error); }
+
+    .pulses {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .pulse {
+      background: currentColor;
+      border-radius: 2px;
+      height: 14px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      border: none;
+      border-radius: 8px;
+      padding: 0.85rem 1.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+      text-transform: uppercase;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn.success { background: var(--success); color: #000; }
+    .btn.warning { background: var(--warning); color: #000; }
+    .btn.error   { background: var(--error);   color: #fff; }
+
+    .btn.success:hover { box-shadow: 0 0 24px rgba(0,245,160,0.3); }
+    .btn.warning:hover { box-shadow: 0 0 24px rgba(255,204,0,0.3); }
+    .btn.error:hover   { box-shadow: 0 0 24px rgba(255,60,90,0.3); }
+
+    /* Feedback bar */
+    #feedback {
+      margin-top: 2.5rem;
+      width: 100%;
+      max-width: 860px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.4rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      transition: border-color 0.4s, color 0.4s;
+    }
+
+    #feedback.active-success { border-color: var(--success); color: var(--success); }
+    #feedback.active-warning { border-color: var(--warning); color: var(--warning); }
+    #feedback.active-error   { border-color: var(--error);   color: var(--error);   }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    /* No support banner */
+    #nosupport {
+      display: none;
+      margin-top: 1.5rem;
+      background: rgba(255,60,90,0.08);
+      border: 1px solid var(--error);
+      border-radius: 8px;
+      padding: 0.8rem 1.2rem;
+      font-size: 0.72rem;
+      color: var(--error);
+      letter-spacing: 0.04em;
+      max-width: 860px;
+      width: 100%;
+    }
+
+    footer {
+      margin-top: 3rem;
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="tag">Proyecto Final · Maestría · 2025</div>
+  <h1>Haptic <span>Composer</span></h1>
+  <p class="subtitle">Comunicación de estados críticos sin usar un solo píxel. Solo vibración.</p>
+</header>
+
+<div class="grid">
+
+  <!-- ÉXITO -->
+  <div class="card success">
+    <div class="card-icon">✅</div>
+    <div>
+      <div class="card-title">Éxito</div>
+      <p class="card-desc">Un toque seco y corto. Confirma que la acción se completó correctamente. Patrón mínimo de baja energía.</p>
+    </div>
+    <div class="pattern-badge">
+      <span>PATRÓN</span>
+      <code>[50ms]</code>
+      <div class="pulses" style="color:var(--success)">
+        <div class="pulse" style="width:8px"></div>
+      </div>
+    </div>
+    <button class="btn success" onclick="triggerVibration('success')">▶ Activar Éxito</button>
+  </div>
+
+  <!-- ALERTA -->
+  <div class="card warning">
+    <div class="card-icon">⚠️</div>
+    <div>
+      <div class="card-title">Alerta</div>
+      <p class="card-desc">Dos pulsos rápidos con pausa entre ellos. Llama la atención sin provocar pánico. Ritmo de advertencia.</p>
+    </div>
+    <div class="pattern-badge">
+      <span>PATRÓN</span>
+      <code>[100, 50, 100ms]</code>
+      <div class="pulses" style="color:var(--warning)">
+        <div class="pulse" style="width:12px"></div>
+        <div class="pulse" style="width:4px; opacity:0.2"></div>
+        <div class="pulse" style="width:12px"></div>
+      </div>
+    </div>
+    <button class="btn warning" onclick="triggerVibration('warning')">▶ Activar Alerta</button>
+  </div>
+
+  <!-- ERROR -->
+  <div class="card error">
+    <div class="card-icon">🚨</div>
+    <div>
+      <div class="card-title">Error Crítico</div>
+      <p class="card-desc">Una vibración larga y pesada. Inequívocamente negativa. Diseñada para detener al usuario de inmediato.</p>
+    </div>
+    <div class="pattern-badge">
+      <span>PATRÓN</span>
+      <code>[500ms]</code>
+      <div class="pulses" style="color:var(--error)">
+        <div class="pulse" style="width:48px"></div>
+      </div>
+    </div>
+    <button class="btn error" onclick="triggerVibration('error')">▶ Activar Error</button>
+  </div>
+
+</div>
+
+<div id="feedback">
+  <span style="opacity:0.4">Presiona un botón en tu teléfono para activar la vibración →</span>
+</div>
+
+<div id="nosupport">
+  ⚠ Tu navegador no soporta la Web Vibration API. Usa Chrome en Android para experimentar las vibraciones.
+</div>
+
+<footer>Web Vibration API · navigator.vibrate() · Sin librerías externas · 100% nativo</footer>
+
+<script>
+  const PATTERNS = {
+    success: { pattern: [50],           label: '✅ Éxito activado — [50ms] — Un toque corto y limpio.',        cls: 'active-success' },
+    warning: { pattern: [100, 50, 100], label: '⚠️ Alerta activada — [100, 50, 100ms] — Doble pulso.',         cls: 'active-warning' },
+    error:   { pattern: [500],          label: '🚨 Error Crítico — [500ms] — Vibración larga e inequívoca.',    cls: 'active-error'   },
+  };
+
+  const feedback = document.getElementById('feedback');
+  let resetTimer = null;
+
+  function triggerVibration(type) {
+    const { pattern, label, cls } = PATTERNS[type];
+
+    if (!('vibrate' in navigator)) {
+      document.getElementById('nosupport').style.display = 'block';
+      return;
+    }
+
+    navigator.vibrate(pattern);
+
+    // UI feedback
+    feedback.className = cls;
+    feedback.innerHTML = `<div class="dot"></div><span>${label}</span>`;
+
+    clearTimeout(resetTimer);
+    const total = pattern.reduce((a, b) => a + b, 0) + 600;
+    resetTimer = setTimeout(() => {
+      feedback.className = '';
+      feedback.innerHTML = `<span style="opacity:0.4">Presiona un botón en tu teléfono para activar la vibración →</span>`;
+    }, total);
+  }
+
+  // Check support on load
+  if (!('vibrate' in navigator)) {
+    document.getElementById('nosupport').style.display = 'block';
+  }
+</script>
+</body>
+</html>
