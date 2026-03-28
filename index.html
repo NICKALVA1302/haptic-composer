@@ -333,13 +333,25 @@
 
 <script>
   const PATTERNS = {
-    success: { pattern: [50],           label: '✅ Éxito activado — [50ms] — Un toque corto y limpio.',        cls: 'active-success' },
-    warning: { pattern: [100, 50, 100], label: '⚠️ Alerta activada — [100, 50, 100ms] — Doble pulso.',         cls: 'active-warning' },
-    error:   { pattern: [500],          label: '🚨 Error Crítico — [500ms] — Vibración larga e inequívoca.',    cls: 'active-error'   },
+    success: { pattern: [50],           label: 'Exito activado — [50ms] — Un toque corto y limpio.',       cls: 'active-success' },
+    warning: { pattern: [100, 50, 100], label: 'Alerta activada — [100, 50, 100ms] — Doble pulso.',        cls: 'active-warning' },
+    error:   { pattern: [500],          label: 'Error Critico — [500ms] — Vibracion larga e inequivoca.',  cls: 'active-error'   },
   };
 
   const feedback = document.getElementById('feedback');
   let resetTimer = null;
+  let unlocked = false;
+
+  // Unlock on first ANY touch — fires before click
+  function unlock() {
+    if (!unlocked && navigator.vibrate) {
+      navigator.vibrate(0); // reset motor
+      navigator.vibrate(1); // 1ms silent pulse to unlock
+      unlocked = true;
+    }
+  }
+  document.addEventListener('touchstart', unlock, { passive: true });
+  document.addEventListener('pointerdown', unlock, { passive: true });
 
   function triggerVibration(type) {
     const { pattern, label, cls } = PATTERNS[type];
@@ -349,21 +361,22 @@
       return;
     }
 
-    navigator.vibrate(pattern);
+    unlock(); // ensure unlocked even if events didn't fire
+    navigator.vibrate(0); // stop any current vibration
+    // Small delay so the stop registers before the new pattern
+    setTimeout(() => navigator.vibrate(pattern), 50);
 
-    // UI feedback
     feedback.className = cls;
-    feedback.innerHTML = `<div class="dot"></div><span>${label}</span>`;
+    feedback.innerHTML = '<div class="dot"></div><span>' + label + '</span>';
 
     clearTimeout(resetTimer);
-    const total = pattern.reduce((a, b) => a + b, 0) + 600;
+    const total = pattern.reduce((a, b) => a + b, 0) + 800;
     resetTimer = setTimeout(() => {
       feedback.className = '';
-      feedback.innerHTML = `<span style="opacity:0.4">Presiona un botón en tu teléfono para activar la vibración →</span>`;
+      feedback.innerHTML = '<span style="opacity:0.4">Presiona un boton en tu telefono para activar la vibracion</span>';
     }, total);
   }
 
-  // Check support on load
   if (!('vibrate' in navigator)) {
     document.getElementById('nosupport').style.display = 'block';
   }
